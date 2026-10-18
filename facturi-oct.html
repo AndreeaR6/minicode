@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Facturi oct</title>
+<style>
+:root{--bg:#fff;--fg:#1a1a1a;--mut:#6b7280;--line:#e5e7eb;--ok:#15803d;--okbg:#dcfce7;--todo:#b45309;--todobg:#fef3c7}
+@media (prefers-color-scheme:dark){:root{--bg:#111827;--fg:#f3f4f6;--mut:#9ca3af;--line:#374151;--ok:#86efac;--okbg:#14532d;--todo:#fcd34d;--todobg:#78350f}}
+body{margin:0;padding:16px;background:var(--bg);color:var(--fg);font:16px/1.4 system-ui,sans-serif}
+h1{font-size:20px;margin:0 0 4px}
+p.s{color:var(--mut);margin:0 0 16px;font-size:14px}
+table{width:100%;border-collapse:collapse;max-width:560px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--mut);font-weight:600}
+button{border:0;border-radius:999px;padding:6px 14px;font:inherit;font-size:14px;cursor:pointer}
+button.ok{background:var(--okbg);color:var(--ok)}
+button.todo{background:var(--todobg);color:var(--todo)}
+#sum{margin-top:14px;color:var(--mut);font-size:14px}
+</style>
+</head>
+<body>
+<h1>Facturi oct</h1>
+<p class="s">Apasa pe status ca sa-l schimbi.</p>
+<table>
+<thead><tr><th>Furnizor</th><th>Status</th></tr></thead>
+<tbody id="rows"></tbody>
+</table>
+<div id="sum"></div>
+<script>
+var facturi=[{furnizor:"Engie",platit:true}];
+var key="facturi-oct-status";
+try{var s=JSON.parse(localStorage.getItem(key)||"null");if(s&&s.length===facturi.length)s.forEach(function(v,i){facturi[i].platit=v});}catch(e){}
+function salveaza(){try{localStorage.setItem(key,JSON.stringify(facturi.map(function(f){return f.platit})))}catch(e){}}
+function randeaza(){
+  var tb=document.getElementById("rows");tb.innerHTML="";
+  facturi.forEach(function(f,i){
+    var tr=document.createElement("tr");
+    var a=document.createElement("td");a.textContent=f.furnizor;
+    var b=document.createElement("td");var bt=document.createElement("button");
+    bt.className=f.platit?"ok":"todo";bt.textContent=f.platit?"Platit":"De platit";
+    bt.onclick=function(){f.platit=!f.platit;salveaza();randeaza()};
+    b.appendChild(bt);tr.appendChild(a);tr.appendChild(b);tb.appendChild(tr);
+  });
+  var n=facturi.filter(function(f){return !f.platit}).length;
+  document.getElementById("sum").textContent=n+" de platit, "+(facturi.length-n)+" platite";
+}
+randeaza();
+</script>
+</body>
+</html>
