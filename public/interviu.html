@@ -30,6 +30,7 @@ h1 span{background:linear-gradient(90deg,var(--pri),var(--pri2));-webkit-backgro
     <h1>🎤 <span>Simulator interviu</span></h1>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
       <span class="pill" id="count">⏰ ...</span>
+      <button class="btn" id="vbtn" title="Exerseaza cu camera">🎥 Video</button>
       <button class="btn" id="theme" title="Tema">🌙</button>
     </div>
   </div>
@@ -41,6 +42,40 @@ h1 span{background:linear-gradient(90deg,var(--pri),var(--pri2));-webkit-backgro
 .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pri),var(--pri2));transition:width .3s}
 .meta{display:flex;justify-content:space-between;color:var(--mut);font-size:14px;margin-bottom:12px;gap:8px;flex-wrap:wrap}
 </style>
+  <style>
+.vid{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin:0 0 14px;box-shadow:0 8px 30px rgba(124,77,255,.08)}
+.vgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:640px){.vgrid{grid-template-columns:1fr}}
+.vbox{position:relative;background:#000;border-radius:14px;overflow:hidden;aspect-ratio:4/3}
+.vbox video{width:100%;height:100%;object-fit:cover;display:block}
+#live{transform:scaleX(-1)}
+.vtag{position:absolute;left:10px;top:10px;background:#0009;color:#fff;border-radius:999px;padding:3px 10px;font-size:13px}
+.rec{background:#e5484d!important}
+.vmsg{color:var(--mut);font-size:14px;margin:8px 0 0}
+.tips{margin:10px 0 0;font-size:14px;color:var(--mut)}.tips summary{cursor:pointer;color:var(--ink);font-weight:600}
+.tips li{margin:3px 0}
+</style>
+  <div class="vid hide" id="vid">
+    <div class="vgrid">
+      <div class="vbox"><video id="live" autoplay muted playsinline></video><span class="vtag" id="vtag">📷 Camera oprita</span></div>
+      <div class="vbox" id="pbox"><video id="play" controls playsinline></video><span class="vtag">🎞️ Revezi-te</span></div>
+    </div>
+    <div class="row">
+      <button class="btn main" id="vcam">📷 Porneste camera</button>
+      <button class="btn" id="vrec" disabled>⏺ Inregistreaza</button>
+      <label class="pill"><input type="checkbox" id="vauto"> 🎬 Mod video-call (citeste intrebarea si porneste singur)</label>
+    </div>
+    <p class="vmsg" id="vmsg">Inregistrarea ramane doar in browserul tau, nu se trimite nicaieri. Dupa ce apesi „Arata modelul", se opreste si te poti revedea.</p>
+    <details class="tips"><summary>✅ Lista pentru interviu video</summary><ul>
+      <li>👀 Priveste in camera cand vorbesti, nu in ecran.</li>
+      <li>💡 Lumina din fata ta (fereastra in fata, nu in spate).</li>
+      <li>🎧 Casti sau un loc fara zgomot; testeaza microfonul.</li>
+      <li>🪟 Fundal ordonat, telefonul pe silentios, notificarile oprite.</li>
+      <li>🔗 Deschide linkul cu 5-10 minute inainte si verifica camera si sunetul.</li>
+      <li>📝 Tine pe masa CV-ul si o foaie cu 3 intrebari pentru ei.</li>
+      <li>🙂 Vorbeste rar, fa mici pauze, zambeste cand te prezinti.</li>
+    </ul></details>
+  </div>
   <div class="chips" id="chips"></div>
   <div class="bar"><i id="prog"></i></div>
   <div class="meta"><span id="pos"></span><span id="stat"></span></div>
@@ -185,7 +220,7 @@ function stats(){
   $('stat').textContent='💪 '+g+'  🙂 '+o+'  😕 '+w+'  ·  '+(g+o+w)+'/'+n+' parcurse';
 }
 function render(){
-  chips();stats();clearInterval(tick);
+  chips();stats();clearInterval(tick);stopRec();
   var card=$('card');card.innerHTML='';
   if(!queue.length){
     card.appendChild(el('div','sum')).innerHTML='<div class="big">🎉</div><h2>Nu sunt intrebari in aceasta grupa</h2><p class="hint">Alege alta categorie sau reia toate intrebarile.</p>';
@@ -213,7 +248,7 @@ function render(){
   row.appendChild(skip);row.appendChild(show);card.appendChild(row);
   var ans=el('div','ans hide');card.appendChild(ans);
   show.onclick=function(){
-    revealed=true;show.classList.add('hide');skip.classList.add('hide');clearInterval(tick);
+    revealed=true;stopRec();try{speechSynthesis.cancel()}catch(e){}show.classList.add('hide');skip.classList.add('hide');clearInterval(tick);
     ans.classList.remove('hide');ans.innerHTML='';
     ans.appendChild(el('div','why','🎯 Ce urmareste intervievatorul: '+q.why));
     ans.appendChild(el('h3',null,'🧩 Model de raspuns'));
@@ -226,6 +261,7 @@ function render(){
     ans.appendChild(r);
     ans.scrollIntoView({behavior:'smooth',block:'start'});
   };
+  autoStart();
   t0=Date.now();
   tick=setInterval(function(){var e=$('tm');if(e)e.textContent='⏱ '+fmt(Math.floor((Date.now()-t0)/1000))},500);
 }
@@ -240,6 +276,63 @@ function summary(){
   var b3=el('button','btn ghost','🧹 Sterge progresul');b3.onclick=function(){store={rate:{},notes:{}};save();mode='all';build();render()};
   row.appendChild(b1);row.appendChild(b2);row.appendChild(b3);s.appendChild(row);card.appendChild(s);
 }
+/* video */
+var stream=null,rec=null,chunks=[],pUrl=null,autoOn=false,autoT=null,recT=null;
+function vmsg(s){$('vmsg').textContent=s}
+function stopRec(){
+  clearTimeout(autoT);
+  try{if(rec&&rec.state!=='inactive')rec.stop()}catch(e){}
+  clearInterval(recT);var b=$('vrec');if(b){b.classList.remove('rec');b.textContent='⏺ Inregistreaza'}
+  if($('vtag')&&stream)$('vtag').textContent='📷 Camera pornita';
+}
+function startRec(){
+  if(!stream||(rec&&rec.state==='recording'))return;
+  try{
+    chunks=[];rec=new MediaRecorder(stream);
+    rec.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data)};
+    rec.onstop=function(){
+      if(!chunks.length)return;
+      if(pUrl)URL.revokeObjectURL(pUrl);
+      pUrl=URL.createObjectURL(new Blob(chunks,{type:rec.mimeType||'video/webm'}));
+      $('play').src=pUrl;vmsg('🎞️ Inregistrare gata - apasa play in dreapta ca sa te revezi.');
+    };
+    rec.start();var t=Date.now(),b=$('vrec');b.classList.add('rec');
+    recT=setInterval(function(){var s=Math.floor((Date.now()-t)/1000);b.textContent='⏹ Stop '+fmt(s);$('vtag').textContent='🔴 Inregistrez '+fmt(s)},500);
+    vmsg('🔴 Inregistrez. Raspunde cu voce tare, cam 60-90 de secunde.');
+  }catch(e){vmsg('Nu pot inregistra in acest browser: '+(e&&e.message||e))}
+}
+function camOn(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){vmsg('Camera nu e disponibila aici. Deschide pagina din minicode, pe adresa ei normala.');return}
+  navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:true}).then(function(s){
+    stream=s;$('live').srcObject=s;$('vtag').textContent='📷 Camera pornita';
+    $('vcam').textContent='📷 Opreste camera';$('vrec').disabled=false;vmsg('Camera e pornita. Apasa Inregistreaza sau bifeaza Mod video-call.');
+  }).catch(function(e){vmsg('Nu am primit acces la camera/microfon ('+(e&&e.name||'eroare')+'). Permite accesul in browser si incearca din nou; in pagina din artifact nu merge.')});
+}
+function camOff(){
+  stopRec();if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}
+  $('live').srcObject=null;$('vtag').textContent='📷 Camera oprita';$('vcam').textContent='📷 Porneste camera';$('vrec').disabled=true;
+}
+function autoStart(){
+  if(!autoOn||!stream)return;
+  clearTimeout(autoT);
+  var q=Q[queue[pos]];if(!q)return;
+  var go=function(){autoT=setTimeout(startRec,800)};
+  try{
+    if('speechSynthesis' in window){
+      speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(q.q);u.lang=q.c==='en'?'en-US':'ro-RO';
+      u.onend=go;u.onerror=go;speechSynthesis.speak(u);autoT=setTimeout(go,15000);return;
+    }
+  }catch(e){}
+  go();
+}
+$('vbtn').onclick=function(){
+  var v=$('vid'),on=v.classList.contains('hide');
+  v.classList.toggle('hide');$('vbtn').textContent=on?'🎥 Inchide video':'🎥 Video';
+  if(!on)camOff();
+};
+$('vcam').onclick=function(){stream?camOff():camOn()};
+$('vrec').onclick=function(){rec&&rec.state==='recording'?stopRec():startRec()};
+$('vauto').onchange=function(){autoOn=this.checked;if(autoOn)autoStart();else{clearTimeout(autoT);try{speechSynthesis.cancel()}catch(e){}}};
 /* tema */
 function setTheme(t){document.documentElement.setAttribute('data-theme',t);$('theme').textContent=t==='dark'?'☀️':'🌙';try{localStorage.setItem('sim-interviu-theme',t)}catch(e){}}
 var th='light';try{th=localStorage.getItem('sim-interviu-theme')||'light'}catch(e){}
