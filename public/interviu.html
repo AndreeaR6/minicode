@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulator interviu</title>
+<style>
+:root{--bg:#f6f4ff;--card:#fff;--ink:#241b3a;--mut:#6d6585;--line:#e4def5;--pri:#7c4dff;--pri2:#ff7ab6;--ok:#12a47a;--warn:#f59e0b;--bad:#e5484d;--code:#1e1b2e;--codeink:#eae6ff;--soft:#f0ebff}
+[data-theme=dark]{--bg:#16131f;--card:#201c2e;--ink:#f1edff;--mut:#a79fc4;--line:#322c47;--soft:#2a2440;--code:#0f0d17}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:860px;margin:0 auto;padding:18px 16px 60px}
+.top{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}
+h1{font-size:26px;margin:0;letter-spacing:-.3px}
+h1 span{background:linear-gradient(90deg,var(--pri),var(--pri2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;color:var(--mut)}
+.pill b{color:var(--ink)}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:9px 14px;font:inherit;font-size:15px;cursor:pointer;transition:.15s}
+.btn:hover{border-color:var(--pri);transform:translateY(-1px)}
+.btn.main{background:linear-gradient(90deg,var(--pri),#9b6bff);border-color:transparent;color:#fff;font-weight:600}
+.btn.ghost{background:transparent}
+.btn:disabled{opacity:.5;cursor:default;transform:none}
+</style>
+<div class="wrap">
+  <div class="top">
+    <h1>🎤 <span>Simulator interviu</span></h1>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <span class="pill" id="count">⏰ ...</span>
+      <button class="btn" id="theme" title="Tema">🌙</button>
+    </div>
+  </div>
+<style>
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 14px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer}
+.chip.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.bar{height:8px;background:var(--soft);border-radius:99px;overflow:hidden;margin:4px 0 6px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pri),var(--pri2));transition:width .3s}
+.meta{display:flex;justify-content:space-between;color:var(--mut);font-size:14px;margin-bottom:12px;gap:8px;flex-wrap:wrap}
+</style>
+  <div class="chips" id="chips"></div>
+  <div class="bar"><i id="prog"></i></div>
+  <div class="meta"><span id="pos"></span><span id="stat"></span></div>
+<style>
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 8px 30px rgba(124,77,255,.08)}
+.cat{display:inline-block;background:var(--soft);color:var(--pri);border-radius:999px;padding:3px 12px;font-size:13px;font-weight:600}
+[data-theme=dark] .cat{color:#c9b6ff}
+.q{font-size:21px;line-height:1.4;font-weight:650;margin:14px 0 12px}
+.timer{float:right;font-variant-numeric:tabular-nums;color:var(--mut);font-size:14px}
+pre{background:var(--code);color:var(--codeink);border-radius:14px;padding:14px 16px;overflow:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;margin:0;white-space:pre}
+.cw{position:relative;margin:10px 0}
+.cw .cp{position:absolute;top:8px;right:8px;background:#ffffff1f;color:#fff;border:0;border-radius:8px;padding:4px 10px;font-size:12px;cursor:pointer}
+.cw .lg{position:absolute;top:8px;right:84px;color:#b9b0e6;font-size:12px}
+textarea{width:100%;min-height:120px;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;font:inherit;background:var(--bg);color:var(--ink);resize:vertical}
+textarea:focus{outline:none;border-color:var(--pri)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.sp{flex:1}
+.hint{color:var(--mut);font-size:14px;margin:4px 0 8px}
+.ans{margin-top:18px;border-top:1px dashed var(--line);padding-top:16px}
+.ans h3{margin:14px 0 6px;font-size:16px}
+.ans ul{margin:6px 0 0;padding-left:20px}.ans li{margin:5px 0}
+.why{background:var(--soft);border-radius:12px;padding:10px 14px}
+.rate{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.rate .btn{flex:1;min-width:120px;font-size:16px}
+.sum{text-align:center;padding:10px}
+.sum .big{font-size:56px}
+.sum .nums{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0}
+.sum .nums div{background:var(--soft);border-radius:14px;padding:10px 18px;min-width:110px}
+.sum .nums b{display:block;font-size:24px}
+.hide{display:none!important}
+</style>
+  <div class="card" id="card"></div>
+  <p class="hint" style="text-align:center;margin-top:16px">💡 Raspunde intai singura, cu voce tare sau in scris. Modelul de raspuns apare abia dupa ce apesi butonul. Progresul ramane salvat in acest browser.</p>
+</div>
+<script>
+var CATS={me:'🙋 Despre tine',php:'🐘 PHP',js:'🟨 JavaScript',sql:'🗄️ SQL',api:'🔌 API & WordPress',test:'🧪 Testare & debug',beh:'🤝 Comportamentale',en:'🇬🇧 English',form:'📝 Din formular',ask:'❓ Intrebarile tale'};
+var Q=[
+/* ---- Despre tine ---- */
+{c:'me',q:'Prezinta-te in 1 minut.',why:'Vor sa vada cat de clar te exprimi, nu sa asculte CV-ul citit.',a:['Cine esti: lucrezi in suport tehnic si testare pe o platforma de email marketing - clienti, integrari, depanare.','Ce stii: PHP si WordPress (pluginuri), JavaScript, SQL, API-uri - spune pe unde le-ai folosit real.','Ce cauti: job la birou in Pitesti, cu mai mult cod si lucru in echipa.','Incheie cu un motiv pentru firma asta, intr-o propozitie.']},
+{c:'me',q:'De ce vrei sa schimbi jobul?',why:'Verifica daca pleci spre ceva sau fugi de ceva.',a:['Spune ce cauti, nu ce te supara: mai mult cod, mai multa responsabilitate tehnica, echipa la birou.','Nu critica angajatorul actual si nu incepe cu salariul.','O propozitie despre ce ai invatat la jobul actual, ca sa nu sune a reprosuri.']},
+{c:'me',q:'Unde te vezi peste 2-3 ani?',why:'Vor sa vada ca ai directie si ca rolul se potriveste cu ea.',a:['Realist: mai sigura pe cod, cu proiecte proprii livrate in echipa.','Leaga raspunsul de rol: ce ai invata aici si cum ai fi utila firmei.','Evita "manager" sau "alta firma"; spune ce competente vrei sa ai.']},
+{c:'me',q:'Ce pretentii salariale ai?',why:'Testeaza daca stii piata si cum negociezi.',a:['Da un interval, nu o cifra fixa, bazat pe ce ai verificat pentru rolul asta in Pitesti.','Daca ti se cere prea devreme: "Ma intereseaza mai intai rolul; ma gandesc la un interval intre X si Y, dar sunt deschisa la discutie."','Intreaba si ce include pachetul (tichete de masa, program, bonusuri).']},
+{c:'me',q:'Ce stii despre firma noastra?',why:'Arata cat te-ai pregatit.',a:['Citeste azi site-ul: ce fac, pentru cine, ce tehnologii apar in anunt.','Spune 2 lucruri concrete si o intrebare care porneste de la ele.','Daca nu gasesti nimic, spune ce ai inteles din anunt si cere sa te lamureasca ei.']},
+{c:'me',q:'Care sunt punctele tale forte si ce ai de imbunatatit?',why:'Autocunoastere si sinceritate.',a:['Forte: depanare metodica, rabdare cu clientii, verific inainte sa afirm (da un exemplu real).','De imbunatatit: ceva real, cu pasi concreti - de ex. mai mult cod scris de la zero; cum inveti zilnic.','Nu spune "perfectionista" sau "muncesc prea mult".']},
+/* ---- PHP ---- */
+{c:'php',q:'De ce ai folosit PHP?',why:'Nu cer definitia. Vor un motiv real, dintr-un proiect real.',a:['Raspunde cu un caz: pluginurile pentru WordPress, PrestaShop sau OpenCart sunt scrise in PHP, deci ca sa inteleg de ce nu mergea o integrare a trebuit sa citesc si sa testez cod PHP.','PHP ruleaza pe aproape orice hosting, are multa documentatie si multe CMS-uri construite pe el.','Spune si o limita (tipuri slabe, functii vechi inconsecvente) - arata maturitate.','Nu spune ca e "cel mai bun": spune ca e potrivit pentru ce aveai de facut.']},
+{c:'php',q:'Ce afiseaza codul si de ce? Diferenta dintre == si ===.',code:{l:'php',t:`var_dump("1" == "01");\nvar_dump("10" == "1e1");\nvar_dump(100 == "1e2");\nvar_dump("abc" == 0);\nvar_dump(null == false);`},why:'Intrebare clasica despre conversia de tip.',a:['Rezultat (PHP 8): true, true, true, false, true.','== converteste valorile la acelasi tip inainte sa compare; === compara si tipul, fara conversie.','Siruri numerice se compara ca numere: "10" == "1e1" e true.','In PHP 8, "abc" == 0 e false; in PHP 7 era true - o schimbare importanta intre versiuni.','Regula practica: foloseste === in mod normal.']},
+{c:'php',q:'Cum previi SQL injection in PHP?',why:'Securitate de baza, apare aproape la orice interviu.',a:['Folosesti interogari pregatite (PDO sau mysqli): datele merg separat de textul interogarii.','Nu concatenezi niciodata input din $_GET/$_POST in SQL.','Validezi inputul, iar la afisare folosesti htmlspecialchars - asta previne XSS, e alta problema.'],sol:{l:'php',t:`$stmt = $pdo->prepare('SELECT id, email FROM users WHERE email = :email');\n$stmt->execute([':email' => $_POST['email']]);\n$user = $stmt->fetch(PDO::FETCH_ASSOC);`}},
+{c:'php',q:'Ce afiseaza codul? De ce este nevoie de unset?',code:{l:'php',t:`$prices = [10, 20, 30];\nforeach ($prices as &$p) {\n    $p = $p * 2;\n}\nunset($p);\nprint_r($prices);`},why:'Verifica daca intelegi referintele in foreach.',a:['Afiseaza [20, 40, 60] (rulat si verificat).','&$p e o referinta la elementul din array, deci modifici array-ul original.','Dupa bucla, $p ramane referinta la ultimul element; un al doilea foreach cu $p ar suprascrie acel element. unset($p) rupe legatura.']},
+{c:'php',q:'include, require, include_once, require_once - care e diferenta?',why:'Intrebare scurta de verificare.',a:['include da doar warning daca lipseste fisierul, iar scriptul continua; require da eroare fatala si opreste scriptul.','_once evita sa incluzi acelasi fisier de doua ori (functii sau clase redeclarate).','Pentru configurari si clase necesare foloseste require_once; in proiecte moderne le inlocuieste autoload-ul din Composer.']},
+{c:'php',q:'isset, empty si is_null - ce returneaza pentru $x = "0"?',code:{l:'php',t:`$x = "0";\nvar_dump(isset($x), empty($x), is_null($x));`},why:'O capcana tipica: "0" este considerat gol.',a:['Rezultat: true, true, false (rulat si verificat).','isset: variabila exista si nu e null.','empty: true pentru "", 0, "0", [], null, false.','is_null: verifica strict null (si da avertisment daca variabila nu exista).']},
+{c:'php',q:'$_GET vs $_POST. Cand folosesti fiecare?',why:'Verifica ca stii HTTP, nu doar sintaxa.',a:['GET: parametrii in URL, pentru citire/cautare, poate fi pus la favorite si e pastrat in cache.','POST: datele merg in corpul cererii, pentru formulare si schimbari de date.','Niciunul nu e "sigur" singur: ambele pot fi falsificate, deci validezi si curati pe server; parolele nu merg niciodata in URL.']},
+{c:'php',q:'Cum functioneaza o sesiune si cu ce difera de un cookie?',why:'Autentificare si stare intre cereri.',a:['Cookie: date mici stocate in browserul utilizatorului.','Sesiune: datele stau pe server; in browser ajunge doar un identificator, de obicei intr-un cookie.','In cookie nu pui date sensibile; la login regenerezi id-ul sesiunii (session_regenerate_id).']},
+/* ---- JavaScript ---- */
+{c:'js',q:'var, let, const - cand le folosesti?',why:'Verificare de baza ES6.',a:['const implicit; let cand valoarea se schimba; var practic deloc.','var are scop de functie si hoisting; let si const au scop de bloc.','const nu inseamna imutabil: poti modifica continutul unui obiect sau array.']},
+{c:'js',q:'Ce afiseaza codul si de ce? Ce schimbi ca sa afiseze 0, 1, 2?',code:{l:'js',t:`for (var i = 0; i < 3; i++) {\n  setTimeout(() => console.log(i), 0);\n}`},why:'Closure si scop de variabila - rulat si verificat.',a:['Afiseaza 3, 3, 3: var are un singur i pentru toata bucla, iar setTimeout ruleaza dupa ce bucla s-a terminat.','Cu let, fiecare iteratie are propriul i si afiseaza 0, 1, 2.']},
+{c:'js',q:'Explica ce face functia asta.',code:{l:'js',t:`async function loadUser(id) {\n  const res = await fetch('/api/users/' + id);\n  if (!res.ok) throw new Error('HTTP ' + res.status);\n  return await res.json();\n}\n\nloadUser(5).then(console.log).catch(console.error);`},why:'Vor sa te auda explicand cod cu voce tare.',a:['Face o cerere GET catre API si asteapta raspunsul (await) fara sa blocheze pagina.','fetch nu arunca eroare la 404 sau 500, de aceea verifica res.ok si arunca singura.','res.json() citeste corpul raspunsului ca JSON; functia returneaza o promisiune.','Erorile ajung in .catch (sau intr-un try/catch daca apelezi cu await).']},
+{c:'js',q:'jQuery sau JavaScript simplu - ce alegi si de ce?',why:'Au in cod WordPress si vechi, si modern.',a:['jQuery ai intalnit in teme si pluginuri WordPress; scrie mai scurt si merge in browsere vechi.','Azi aproape tot ce face jQuery se face cu querySelector, fetch si classList, fara dependenta in plus.','Alegerea depinde de proiect: nu rescriu codul care merge doar ca sa scap de jQuery.'],sol:{l:'js',t:`// jQuery\n$('#total').text('10');\n\n// JavaScript simplu\ndocument.querySelector('#total').textContent = '10';`}},
+{c:'js',q:'Un script nu functioneaza pe un site. Cum depanezi?',why:'Metoda de lucru, mai mult decat raspunsul final.',a:['Deschid DevTools: Console pentru erori (rosu), Network ca sa vad daca fisierul se incarca (404?) si ce raspunde API-ul, Sources ca sa pun un breakpoint.','Verific ordinea scripturilor, versiunea de jQuery si conflictele cu alte pluginuri.','Reproduc pe un exemplu cat mai mic si schimb un singur lucru odata.']},
+/* ---- SQL ---- */
+{c:'sql',q:'INNER JOIN vs LEFT JOIN - explica pe un exemplu cu clienti si comenzi.',why:'Cea mai frecventa intrebare SQL.',a:['INNER JOIN: doar clientii care au comenzi.','LEFT JOIN: toti clientii, iar cei fara comenzi apar cu NULL; deci poti gasi clientii fara nicio comanda.','Exemplu cu numararea comenzilor pe client in codul de mai jos.'],sol:{l:'sql',t:`SELECT c.name, COUNT(o.id) AS orders\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.id\nGROUP BY c.id, c.name;`}},
+{c:'sql',q:'Care e diferenta dintre WHERE si HAVING? Scrie interogarea pentru clientii cu mai mult de 2 comenzi.',why:'Verifica ordinea de executie a interogarii.',a:['WHERE filtreaza randurile inainte de grupare; HAVING filtreaza grupurile dupa GROUP BY (cu agregari ca COUNT, SUM).','Nu poti folosi COUNT(*) in WHERE.'],sol:{l:'sql',t:`SELECT customer_id, COUNT(*) AS orders\nFROM orders\nGROUP BY customer_id\nHAVING COUNT(*) > 2;`}},
+{c:'sql',q:'Cum gasesti adresele de email duplicate dintr-un tabel?',why:'Curatare de date, foarte practic.',a:['Grupezi dupa email si pastrezi grupurile cu mai mult de un rand.','Inainte sa stergi ceva: SELECT, verifici rezultatul, abia apoi decizi ce pastrezi.'],sol:{l:'sql',t:`SELECT email, COUNT(*) AS n\nFROM subscribers\nGROUP BY email\nHAVING COUNT(*) > 1;`}},
+{c:'sql',q:'Ce este un index si cand NU il pui?',why:'Performanta, la nivel de baza.',a:['Index = structura ajutatoare care face cautarea dupa o coloana mult mai rapida, ca un cuprins de carte.','Il pui pe coloanele din WHERE, JOIN si ORDER BY folosite des.','Nu pui pe tot: incetineste INSERT/UPDATE si ocupa spatiu; nu ajuta la coloane cu putine valori diferite.']},
+{c:'sql',q:'Trebuie sa modifici 500 de randuri dintr-un tabel de productie. Cum te asiguri ca nu strici nimic?',why:'Vor sa vada prudenta, nu viteza.',a:['Rulez intai SELECT cu acelasi WHERE si verific numarul si exemple de randuri.','Fac backup sau lucrez intr-o tranzactie; la UPDATE/DELETE fara WHERE nu ajung niciodata.','Dupa modificare numar din nou randurile afectate si verific cateva manual.']},
+/* ---- API & WordPress ---- */
+{c:'api',q:'Ce este un API REST? Ce inseamna codurile 200, 201, 400, 401, 403, 404, 500?',why:'Vocabular obligatoriu pentru integrari.',a:['API REST: comunicare prin HTTP; resursele au adrese (URL) si se folosesc GET (citeste), POST (creeaza), PUT/PATCH (modifica), DELETE (sterge).','200 ok; 201 creat; 400 cerere gresita; 401 neautentificat (lipseste cheia); 403 interzis (esti autentificat, dar nu ai drept); 404 negasit; 500 eroare pe server.']},
+{c:'api',q:'Cum testezi un endpoint de API?',why:'Metoda ta de testare, pas cu pas.',a:['Citesc documentatia si trimit cererea cu curl sau Postman.','Verific: statusul, antetele, corpul raspunsului si ce s-a schimbat in sistem dupa cerere.','Incerc si cazurile gresite: fara cheie (401), date invalide (400/422), aceeasi cerere de doua ori (duplicat), valori goale.'],sol:{l:'bash',t:`curl -i -X POST https://exemplu.ro/api/subscribers \\\n  -H 'Content-Type: application/json' \\\n  -d '{"email":"test@exemplu.ro"}'`}},
+{c:'api',q:'Ce este JSON si ce probleme apar cand il parsezi?',why:'Format de baza pentru API-uri.',a:['JSON: text cu perechi cheie-valoare, obiecte si liste; merge in orice limbaj.','PHP: json_decode / json_encode; JavaScript: JSON.parse / JSON.stringify.','Erori frecvente: virgula in plus, ghilimele simple in loc de duble, diacritice si encodare, cheie lipsa.']},
+{c:'api',q:'Webhook vs apel de API - care e diferenta?',why:'Direcția comunicarii.',a:['La un apel de API tu intrebi sistemul cand ai nevoie de date.','La un webhook sistemul te anunta singur, printr-o cerere pe un URL al tau, cand se intampla ceva (comanda noua, abonare).','Webhook-ul trebuie sa raspunda repede cu 200, sa verifice semnatura si sa poata primi acelasi eveniment de mai multe ori.']},
+{c:'api',q:'Cum functioneaza hook-urile din WordPress? Care e diferenta dintre action si filter?',why:'Baza pentru orice plugin.',a:['Action: rulezi cod cand se intampla ceva (se creeaza un utilizator, se salveaza o postare).','Filter: primesti o valoare, o modifici si o returnezi.','Hook-urile permit sa extinzi WordPress fara sa modifici fisierele lui.'],sol:{l:'php',t:`add_action('user_register', function ($user_id) {\n    // ruleaza dupa ce s-a creat un utilizator\n});\n\nadd_filter('the_title', function ($title) {\n    return strtoupper($title); // filtrul modifica si returneaza valoarea\n});`}},
+{c:'api',q:'Un plugin WordPress nu trimite datele catre un serviciu extern. Cum depanezi?',why:'Scenariu real de suport tehnic.',a:['Activez WP_DEBUG si WP_DEBUG_LOG in wp-config.php si citesc debug.log; erorile PHP apar acolo.','In browser: Network, vad daca cererea pleaca si ce raspuns primeste (status si corp).','Verific cheia/credentialele, versiunea de PHP si WordPress, conflictele (dezactivez celelalte pluginuri, tema implicita).','Notez ce am testat si cu ce rezultat, ca sa pot raporta exact.'],sol:{l:'php',t:`define('WP_DEBUG', true);\ndefine('WP_DEBUG_LOG', true);\ndefine('WP_DEBUG_DISPLAY', false);`}},
+/* ---- Testare ---- */
+{c:'test',q:'Cum raportezi un bug ca sa il poata rezolva cineva fara sa te intrebe nimic?',why:'Calitatea comunicarii tehnice.',a:['Titlu clar, mediul (versiuni, browser, site), pasii de reprodus numerotati.','Rezultat asteptat vs rezultat observat.','Dovada: captura, mesajul de eroare exact, cererea si raspunsul.','Cat de des apare si cat de grav e.']},
+{c:'test',q:'Un client spune ca ceva nu merge, dar tu nu vezi problema. Ce faci?',why:'Reproducerea problemelor.',a:['Cer pasii exacti, browserul, contul si un exemplu concret (link, captura).','Incerc in aceleasi conditii: acelasi cont, aceeasi versiune, fereastra privata, alt browser.','Daca tot nu reproduc, spun clar ce am verificat si ce informatie lipseste, fara sa ghicesc.']},
+{c:'test',q:'Ai putin timp si multe lucruri de testat. Ce testezi primul?',why:'Prioritizare bazata pe risc.',a:['Fluxul principal care aduce valoare (abonare, comanda, plata) si ce s-a schimbat in ultima versiune.','Apoi cazurile limita si regresiile in zonele atinse de modificari.','Spun explicit ce nu am apucat sa testez, nu las impresia ca am acoperit totul.']},
+{c:'test',q:'Test manual vs test automat. Cand alegi fiecare?',why:'Maturitate in testare.',a:['Automat: pasi care se repeta des si stabil (verificari dupa fiecare versiune).','Manual: functionalitati noi, aspect, explorare, cazuri neasteptate.','Spune la ce unelte te-ai uitat sau le-ai folosit (de ex. Playwright) si ce testai cu ele - doar ce e adevarat.']},
+/* ---- Comportamentale ---- */
+{c:'beh',q:'Povesteste despre un client nemultumit pe care l-ai ajutat.',why:'Folosesti structura STAR: Situatie, Task, Actiune, Rezultat.',a:['Situatia: ce nu mergea, de cat timp, ce impact avea pentru client.','Actiunea ta: cum ai ascultat, ce ai verificat, ce ai explicat pe intelesul lui.','Rezultatul: ce s-a rezolvat, ce ai invatat; un numar sau o fraza concreta ajuta.','Alege un exemplu real; nu inventa.']},
+{c:'beh',q:'Povesteste despre o greseala pe care ai facut-o si ce ai facut dupa.',why:'Vor onestitate si invatare, nu perfectiune.',a:['Alege o greseala reala, mica sau medie, fara pierderi mari.','Cum ai observat-o, cui i-ai spus imediat, cum ai reparat-o.','Ce faci acum altfel (o verificare in plus, o lista, un pas de confirmare).']},
+{c:'beh',q:'Cum explici o problema tehnica unui om care nu e tehnic?',why:'Importanta in suport si in echipe mixte.',a:['Folosesc comparatii din viata de zi cu zi si evit termenii tehnici.','Spun intai ce inseamna pentru el, apoi ce facem si cand.','Verific ca a inteles: "Pe scurt, ce vom face e ... Este ok asa?"']},
+{c:'beh',q:'Ai 4 sarcini in aceeasi zi. Cum decizi ordinea?',why:'Prioritizare: impact, termen, risc.',a:['Intai ce are risc mare sau termen apropiat (client mare, productie oprita).','Apoi ce blocheaza pe altii; la urma ce nu are termen, in intervale scurte fixe.','Anunt din timp pe cine afecteaza si cer lamuriri daca prioritatile se bat cap in cap.']},
+{c:'beh',q:'Ce faci cand nu stii raspunsul la o intrebare tehnica?',why:'Vor sa vada metoda ta, nu ca stii totul.',a:['Spun sincer ca nu stiu inca si ca verific; nu ghicesc.','Caut in documentatia oficiala si verific toate variantele pe care le gasesc, nu prima din Google.','Testez pe un exemplu mic si revin cu raspunsul si sursa.']},
+{c:'beh',q:'Care e cea mai mare reusita a ta la locul de munca?',why:'Alege ceva cu rezultat vizibil.',a:['Situatie, ce ai facut tu (nu "noi"), rezultat; daca ai un numar, spune-l.','Alege ceva legat de postul pentru care aplici.','Termina cu ce ai invatat.']},
+/* ---- English ---- */
+{c:'en',q:'Tell me about yourself.',why:'Raspunde cu voce tare, in 45-60 secunde.',a:['I work in technical support and testing for an email marketing platform. I help customers with integrations, test plugin releases and API methods, and debug problems in PHP, JavaScript and SQL.','I enjoy finding the exact cause of a problem and explaining it clearly.','Now I am looking for a role closer to development, in an office in Pitesti, where I can keep learning in a team.','Inlocuieste cu propria ta poveste: pastreaza structura (azi - ce stiu - ce caut).']},
+{c:'en',q:'Why do you want this job?',why:'Foloseste 2 lucruri concrete din anunt.',a:['I like that the role combines technical work with talking to people.','My experience with debugging, APIs and customer support fits what you describe.','I would like to grow here and contribute from the first months.']},
+{c:'en',q:'Describe a technical problem you solved.',why:'Structura: situatie, verificari, cauza, solutie, rezultat.',a:['A customer reported that data from their site was not reaching our system.','I reproduced it, checked the request in the browser Network tab, and read the error log.','The cause was ... (spune cauza ta reala).','I fixed / explained it, and then I confirmed that the data arrived correctly.']},
+/* ---- Din formular ---- */
+{c:'form',q:'Ca Professional Services Analyst, cum ai prioritiza aceste sarcini? Explica-ti rationamentul.',code:{l:'text',t:`1. Onboarding pentru un client mic care isi lanseaza afacerea in 2 saptamani\n2. Actualizarea documentatiei interne cu mai multe functii noi lansate\n3. Actualizarea datelor pentru un client strategic existent, unde au fost probleme in trecut\n4. Finalizarea unui training intr-o zona de produs necunoscuta`},why:'Contează justificarea: impact, termen, risc. Ordinea poate fi usor diferita.',a:['1) Clientul strategic (3): risc mare de pierdere, are istoric de probleme, iar datele gresite scad increderea. Ii confirm din timp ce fac si cand.','2) Onboarding (1): termen fix peste 2 saptamani; incep acum cu pregatirea (acces, date, intalnire de start), ca sa nu ajung la presiune.','3) Documentatia (2): ajuta toata echipa, dar nu are termen strict; o fac in intervale scurte, dupa ce functiile sunt stabile.','4) Training (4): important pe termen lung; il pun in blocuri fixe in calendar, ca sa nu dispara si sa nu blocheze clientii.','Incheie: daca apare o urgenta noua, reanalizez pe baza impactului si a termenului si anunt pe cine afecteaza.']},
+{c:'form',q:'Transforma obiectul JSON dupa specificatie: toate valorile cu litere mici; doar caractere alfanumerice, _ sau . (restul devin _); "description" e exceptata; peste 10 caractere taie la 10 si adauga "..."; converteste unitatile imperiale in metrice (distanta in metri).',code:{l:'json',t:`{"sku": "VA-43", "size": "5ft", "name": "Blue Sky", "description": "A great product!"}`},why:'Ordinea pasilor conteaza: intai conversia, apoi caracterele, apoi lungimea.',a:['Rezultat (verificat prin rulare): {"sku": "va_43", "size": "1.524m", "name": "blue_sky", "description": "A great product!"}','sku: litere mici, "-" devine "_". name: spatiul devine "_". size: 5 ft x 0,3048 = 1,524 m. description: nu se modifica deloc, nici nu se taie.','Nicio valoare nu depaseste 10 caractere (dupa conversie "1.524m" are 6), deci nu apar "...".','La alegerea din lista compara optiunile caracter cu caracter - sunt foarte asemanatoare (virgule, "_" vs spatiu, "m" vs "meters").'],sol:{l:'js',t:`function transform(o) {\n  const out = {};\n  for (const [k, v] of Object.entries(o)) {\n    if (k === 'description') { out[k] = v; continue; }\n    let s = String(v).toLowerCase();\n    const m = s.match(/^([\\d.]+)\\s*(ft|in|yd|mi)$/);\n    if (m) {\n      const f = { ft: 0.3048, in: 0.0254, yd: 0.9144, mi: 1609.344 }[m[2]];\n      s = +(parseFloat(m[1]) * f).toFixed(3) + 'm';\n    }\n    s = s.replace(/[^a-z0-9_.]/g, '_');\n    if (s.length > 10) s = s.slice(0, 10) + '...';\n    out[k] = s;\n  }\n  return out;\n}`}},
+/* ---- Intrebarile tale ---- */
+{c:'ask',q:'Ai intrebari pentru noi?',why:'Raspunsul "nu" te face sa pari dezinteresata. Pregateste 3.',a:['Cum arata o zi obisnuita pe rolul asta si cu ce tehnologii lucrez?','Cum arata primele 30 de zile si cine ma ghideaza?','Cum se face code review-ul si cum se lucreaza in echipa?','Cum veti masura ca mi-a mers bine dupa 3 luni?','Care sunt urmatorii pasi in proces si cand pot astepta un raspuns?']}
+];
+Q.forEach(function(x,i){x.id=i});
+
+var store={rate:{},notes:{}};
+try{var raw=localStorage.getItem('sim-interviu-v1');if(raw)store=JSON.parse(raw)||store}catch(e){}
+function save(){try{localStorage.setItem('sim-interviu-v1',JSON.stringify(store))}catch(e){}}
+var $=function(id){return document.getElementById(id)};
+var mode='all',queue=[],pos=0,revealed=false,t0=0,tick=null;
+
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function build(){
+  var ids=Q.map(function(x){return x.id});
+  if(mode==='weak')ids=ids.filter(function(i){return store.rate[i]===1});
+  else if(mode!=='all'&&mode!=='fast')ids=ids.filter(function(i){return Q[i].c===mode});
+  var fresh=ids.filter(function(i){return !store.rate[i]});
+  var rest=ids.filter(function(i){return store.rate[i]});
+  queue=shuffle(fresh).concat(shuffle(rest));
+  if(mode==='fast')queue=queue.slice(0,10);
+  pos=0;revealed=false;
+}
+function chips(){
+  var weak=Q.filter(function(x){return store.rate[x.id]===1}).length;
+  var h='';
+  function c(k,l){h+='<button class="chip'+(mode===k?' on':'')+'" data-m="'+k+'">'+l+'</button>'}
+  c('all','🎲 Toate');c('fast','⚡ Rapid 10');c('weak','🔁 De repetat ('+weak+')');
+  Object.keys(CATS).forEach(function(k){c(k,CATS[k])});
+  $('chips').innerHTML=h;
+}
+$('chips').addEventListener('click',function(e){var b=e.target.closest('.chip');if(!b)return;mode=b.getAttribute('data-m');build();render()});
+
+function codeBlock(c){
+  var w=document.createElement('div');w.className='cw';
+  var l=document.createElement('span');l.className='lg';l.textContent=c.l;
+  var b=document.createElement('button');b.className='cp';b.textContent='📋 Copiaza';
+  var p=document.createElement('pre');p.textContent=c.t;
+  b.onclick=function(){
+    function ok(){b.textContent='✅ Copiat';setTimeout(function(){b.textContent='📋 Copiaza'},1400)}
+    try{navigator.clipboard.writeText(c.t).then(ok,function(){sel()})}catch(e){sel()}
+    function sel(){var r=document.createRange();r.selectNodeContents(p);var s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Selectat - Ctrl+C'}
+  };
+  w.appendChild(l);w.appendChild(b);w.appendChild(p);return w;
+}
+function el(t,cls,txt){var e=document.createElement(t);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function fmt(s){var m=Math.floor(s/60),r=s%60;return (m<10?'0':'')+m+':'+(r<10?'0':'')+r}
+
+function stats(){
+  var n=Q.length,g=0,o=0,w=0;
+  Q.forEach(function(x){var r=store.rate[x.id];if(r===3)g++;else if(r===2)o++;else if(r===1)w++});
+  $('stat').textContent='💪 '+g+'  🙂 '+o+'  😕 '+w+'  ·  '+(g+o+w)+'/'+n+' parcurse';
+}
+function render(){
+  chips();stats();clearInterval(tick);
+  var card=$('card');card.innerHTML='';
+  if(!queue.length){
+    card.appendChild(el('div','sum')).innerHTML='<div class="big">🎉</div><h2>Nu sunt intrebari in aceasta grupa</h2><p class="hint">Alege alta categorie sau reia toate intrebarile.</p>';
+    $('pos').textContent='';$('prog').style.width='0';return;
+  }
+  if(pos>=queue.length){summary();return}
+  var q=Q[queue[pos]];
+  $('pos').textContent='Intrebarea '+(pos+1)+' din '+queue.length;
+  $('prog').style.width=(pos/queue.length*100)+'%';
+  card.appendChild(el('span','cat',CATS[q.c]));
+  var tm=el('span','timer','⏱ 00:00');tm.id='tm';card.appendChild(tm);
+  card.appendChild(el('div','q',q.q));
+  if(q.code)card.appendChild(codeBlock(q.code));
+  var hint=el('div','hint',q.sol&&!q.code?'✍️ Raspunde cu vorbele tale. Scrie sau spune cu voce tare, apoi compara.':(q.code?'✍️ Explica ce face codul / ce rezulta, apoi compara cu modelul.':'✍️ Raspunde cu vorbele tale, apoi compara cu modelul.'));
+  card.appendChild(hint);
+  var ta=el('textarea');ta.placeholder='Raspunsul tau... (se salveaza in acest browser)';ta.value=store.notes[q.id]||'';
+  ta.oninput=function(){store.notes[q.id]=ta.value;save()};
+  card.appendChild(ta);
+  var row=el('div','row');
+  var sp=null;try{sp=('speechSynthesis' in window)?1:null}catch(e){}
+  if(sp){var rd=el('button','btn ghost','🔊 Citeste intrebarea');rd.onclick=function(){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(q.q);u.lang=q.c==='en'?'en-US':'ro-RO';speechSynthesis.speak(u)}catch(e){}};row.appendChild(rd)}
+  row.appendChild(el('span','sp'));
+  var skip=el('button','btn ghost','⏭ Sari');skip.onclick=function(){pos++;revealed=false;render()};
+  var show=el('button','btn main','✨ Arata modelul de raspuns');
+  row.appendChild(skip);row.appendChild(show);card.appendChild(row);
+  var ans=el('div','ans hide');card.appendChild(ans);
+  show.onclick=function(){
+    revealed=true;show.classList.add('hide');skip.classList.add('hide');clearInterval(tick);
+    ans.classList.remove('hide');ans.innerHTML='';
+    ans.appendChild(el('div','why','🎯 Ce urmareste intervievatorul: '+q.why));
+    ans.appendChild(el('h3',null,'🧩 Model de raspuns'));
+    var ul=el('ul');q.a.forEach(function(s){ul.appendChild(el('li',null,s))});ans.appendChild(ul);
+    if(q.sol){ans.appendChild(el('h3',null,'💻 Cod'));ans.appendChild(codeBlock(q.sol))}
+    ans.appendChild(el('h3',null,'Cum ti s-a parut raspunsul tau?'));
+    var r=el('div','rate');
+    [[1,'😕 Mai repet'],[2,'🙂 Merge'],[3,'💪 Stiu']].forEach(function(x){
+      var b=el('button','btn',x[1]);b.onclick=function(){store.rate[q.id]=x[0];save();pos++;revealed=false;render();window.scrollTo({top:0,behavior:'smooth'})};r.appendChild(b)});
+    ans.appendChild(r);
+    ans.scrollIntoView({behavior:'smooth',block:'start'});
+  };
+  t0=Date.now();
+  tick=setInterval(function(){var e=$('tm');if(e)e.textContent='⏱ '+fmt(Math.floor((Date.now()-t0)/1000))},500);
+}
+function summary(){
+  var card=$('card');card.innerHTML='';$('prog').style.width='100%';$('pos').textContent='Gata runda 🎉';
+  var g=0,o=0,w=0;queue.forEach(function(i){var r=store.rate[i];if(r===3)g++;else if(r===2)o++;else if(r===1)w++});
+  var s=el('div','sum');
+  s.innerHTML='<div class="big">🏁</div><h2>Runda terminata!</h2><div class="nums"><div><b>'+g+'</b>💪 Stiu</div><div><b>'+o+'</b>🙂 Merge</div><div><b>'+w+'</b>😕 De repetat</div></div><p class="hint">Repeta intrebarile marcate cu 😕, apoi mai fa o runda scurta inainte sa dormi. Succes maine! 🍀</p>';
+  var row=el('div','row');row.style.justifyContent='center';
+  var b1=el('button','btn main','🔁 Repeta cele slabe');b1.onclick=function(){mode='weak';build();render()};
+  var b2=el('button','btn','🎲 Runda noua');b2.onclick=function(){mode='all';build();render()};
+  var b3=el('button','btn ghost','🧹 Sterge progresul');b3.onclick=function(){store={rate:{},notes:{}};save();mode='all';build();render()};
+  row.appendChild(b1);row.appendChild(b2);row.appendChild(b3);s.appendChild(row);card.appendChild(s);
+}
+/* tema */
+function setTheme(t){document.documentElement.setAttribute('data-theme',t);$('theme').textContent=t==='dark'?'☀️':'🌙';try{localStorage.setItem('sim-interviu-theme',t)}catch(e){}}
+var th='light';try{th=localStorage.getItem('sim-interviu-theme')||'light'}catch(e){}
+setTheme(th);
+$('theme').onclick=function(){setTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark')};
+/* contor */
+function countdown(){
+  var target=new Date(2026,11,8,11,0,0),d=target-new Date();
+  if(d<=0){$('count').innerHTML='🍀 <b>Succes la interviu!</b>';return}
+  var h=Math.floor(d/3600000),m=Math.floor(d%3600000/60000);
+  $('count').innerHTML='⏰ Interviu <b>maine, 11:00</b> · mai sunt <b>'+h+'h '+(m<10?'0':'')+m+'m</b>';
+}
+countdown();setInterval(countdown,30000);
+build();render();
+</script>
+</body>
+</html>
