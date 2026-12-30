@@ -23,3 +23,12 @@ await expect(page.locator('#cai')).toBeVisible();
 await page.locator('#caiNew').click();
 await expect(page.locator('#cai [data-k="text"]')).toBeVisible();
 });
+
+test('Testeaza opens next to the question', async ({ page }) => {
+await page.goto('/');
+await page.locator('#language').selectOption('interview');
+const quiz = page.frameLocator('#preview');
+await quiz.locator('[data-a="more"], [data-a="start"], .big').first().click();
+await quiz.locator('.tb.try').first().click();
+await expect(page.locator('#labPane')).toBeVisible();
+});
