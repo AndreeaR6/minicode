@@ -16,3 +16,10 @@ await page.goto('/');
 await expect(page.locator('#webCssTab')).toHaveCount(1);
 await expect(page.locator('#webJsTab')).toHaveCount(1);
 });
+
+test('Caiet opens and a new lesson can be written', async ({ page }) => {
+await page.goto('/#caiet');
+await expect(page.locator('#cai')).toBeVisible();
+await page.locator('#caiNew').click();
+await expect(page.locator('#cai [data-k="text"]')).toBeVisible();
+});
