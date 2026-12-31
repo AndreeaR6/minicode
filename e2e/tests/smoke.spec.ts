@@ -208,3 +208,28 @@ await page.keyboard.type('useEffect dependente', { delay: 120 });
 await expect(quiz.locator('#ivq')).toHaveValue('useEffect dependente');
 await expect(quiz.locator('#ivqr .ist-i').first()).toBeVisible();
 });
+
+test('Panel runs Python, jQuery and Tailwind examples made for the question', async ({ page }, info) => {
+test.skip(info.project.name === 'mobile', 'same code, checked on desktop');
+test.setTimeout(150000);
+const quiz = page.frameLocator('#preview');
+const lab = page.frameLocator('#labFrame');
+const out = lab.frameLocator('#preview');
+const run = async (text: string) => {
+await page.goto('/');
+await page.locator('#language').selectOption('interview');
+await quiz.locator('#ivq').fill(text);
+await quiz.locator('#ivqr .ist-i').first().click();
+await quiz.locator('.tb.try').first().click();
+await expect(out.locator('body')).toContainText(/Ce crezi|Ce lipse/, { timeout: 30000 });
+await lab.locator('#runBtn').click();
+};
+await run('objects.get filter Django ORM');
+await expect(out.locator('body')).toContainText('MultipleObjectsReturned', { timeout: 90000 });
+await run('document ready window load');
+await expect(out.locator('#jurnal li')).toHaveCount(3, { timeout: 30000 });
+await expect(out.locator('#jurnal li').nth(1)).toContainText('ready');
+await expect(out.locator('#jurnal li').nth(2)).toContainText('load');
+await run('grid flex Tailwind');
+await expect(out.locator('#r')).toContainText('display: grid', { timeout: 30000 });
+});
