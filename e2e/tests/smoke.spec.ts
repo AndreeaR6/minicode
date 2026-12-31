@@ -150,3 +150,28 @@ await page.frameLocator('#preview').locator('[data-a="exam"]').click();
 await expect(page.locator('#workspace.sus')).toHaveCount(1);
 await expect(page.frameLocator('#labFrame').locator('#resSize')).toContainText('×');
 });
+
+test('Panel runs PHP with a database and keeps lines apart', async ({ page }, info) => {
+test.skip(info.project.name === 'mobile', 'same code, checked on desktop');
+test.setTimeout(120000);
+await page.goto('/');
+const quiz = page.frameLocator('#preview');
+const lab = page.frameLocator('#labFrame');
+const out = lab.frameLocator('#preview');
+const run = async (text: string) => {
+await page.reload();
+await page.locator('#language').selectOption('interview');
+await quiz.locator('#ivq').fill(text);
+await quiz.locator('#ivqr .ist-i').first().click();
+await quiz.locator('.tb.try').first().click();
+await expect(out.locator('body')).toContainText(/Ce crezi|Ce lipse/, { timeout: 30000 });
+await lab.locator('#runBtn').click();
+};
+await run('bindParam bindValue');
+await expect(out.locator('body')).toContainText('bindParam: 99', { timeout: 60000 });
+expect((await out.locator('body').innerText()).trim().split('\n').length).toBeGreaterThan(1);
+await run('strict_types');
+await expect(out.locator('body')).toContainText('TypeError', { timeout: 60000 });
+await run('scoped() in Laravel');
+await expect(out.locator('body')).toContainText('cererea 2: nr 2, nr 2', { timeout: 60000 });
+});
