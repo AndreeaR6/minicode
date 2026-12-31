@@ -99,3 +99,17 @@ await expect(today.first()).toBeVisible();
 const seo = (await today.allInnerTexts()).filter((t) => /🔎|📈|🎤/u.test(t));
 expect(seo.length).toBeLessThanOrEqual(1);
 });
+
+test('Interviu real has a live editor that does not show the answer', async ({ page }) => {
+test.setTimeout(60000);
+await page.goto('/');
+await page.locator('#language').selectOption('interview');
+const quiz = page.frameLocator('#preview');
+await quiz.locator('[data-a="exam"]').click();
+if (!(await page.locator('#labPane').isVisible())) await quiz.locator('.tb.try').click();
+await expect(page.locator('#labPane')).toBeVisible();
+await page.locator('#labTxt').click();
+await expect(page.locator('#erFrame')).toBeVisible();
+await page.locator('#labTxt').click();
+await expect(page.locator('#labFrame')).toBeVisible();
+});
