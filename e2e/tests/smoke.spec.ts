@@ -1,4 +1,15 @@
 import { test, expect } from '@playwright/test';
+/* sincronizarea e imitata: testele nu scriu in datele reale */
+test.beforeEach(async ({ page }) => {
+let store: string | null = null;
+await page.route('**/api/mini', async (route) => {
+await new Promise((r) => setTimeout(r, 500));
+const method = route.request().method();
+if (method === 'GET') return store === null ? route.fulfill({ status: 404, json: { error: 'nu exista' } }) : route.fulfill({ status: 200, contentType: 'application/json', body: store });
+store = method === 'PUT' ? route.request().postData() : null;
+return route.fulfill({ json: { ok: true } });
+});
+});
 test('worker returns 200 with HTML', async ({ request }) => {
 const res = await request.get('/');
 expect(res.status()).toBe(200);
@@ -179,4 +190,21 @@ await run('wp search-replace');
 await expect(out.locator('body')).toContainText('nu se mai poate citi', { timeout: 60000 });
 await run('scoped() in Laravel');
 await expect(out.locator('body')).toContainText('cererea 2: nr 2, nr 2', { timeout: 60000 });
+});
+
+test('Typing in search survives the online sync', async ({ page }) => {
+test.setTimeout(60000);
+await page.goto('/');
+await page.locator('#language').selectOption('interview');
+const quiz = page.frameLocator('#preview');
+await quiz.locator('#ivq').fill('soft delete');
+await quiz.locator('#ivqr .ist-i').first().click();
+await quiz.locator('.opt').first().click();
+await expect(page.locator('#cloudStatus')).toContainText('salvat online', { timeout: 20000 });
+await page.reload();
+await page.locator('#language').selectOption('interview');
+await quiz.locator('#ivq').click();
+await page.keyboard.type('useEffect dependente', { delay: 120 });
+await expect(quiz.locator('#ivq')).toHaveValue('useEffect dependente');
+await expect(quiz.locator('#ivqr .ist-i').first()).toBeVisible();
 });
