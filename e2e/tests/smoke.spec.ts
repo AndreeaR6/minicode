@@ -60,3 +60,15 @@ for (let i = 0; i < 9; i++) await quiz.locator('[data-a="exgo"][data-v="1"]').cl
 await quiz.locator('[data-a="exend"]').click();
 await expect(quiz.locator('.done h2')).toContainText('Nota: 0/10');
 });
+
+test('SoftDeletes shows simple code examples with copy button', async ({ page }) => {
+await page.goto('/');
+await page.locator('#language').selectOption('interview');
+const quiz = page.frameLocator('#preview');
+await quiz.locator('#ivq').fill('soft delete');
+await quiz.locator('#ivqr .ist-i').first().click();
+await quiz.locator('.opt').first().click();
+await expect(quiz.locator('.exm')).toHaveCount(2);
+await quiz.locator('.exm [data-a="copy"]').first().click();
+await expect(quiz.locator('.exm [data-a="copy"]').first()).toContainText('Copiat');
+});
