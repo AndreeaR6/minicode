@@ -79,3 +79,11 @@ await page.goto('/');
 await page.locator('#language').selectOption('laravel');
 await expect(page.frameLocator('#preview').locator('pre').first()).toContainText('delete()        vizibile: 0   în tabel: 1', { timeout: 60000 });
 });
+
+test('Python requests gets an answer from the PHP file', async ({ page }) => {
+test.setTimeout(120000);
+await page.goto('/');
+await page.locator('#language').selectOption('pyphp');
+await page.locator('#runBtn').click();
+await expect(page.frameLocator('#preview').locator('body')).toContainText('Ana - ana@test.ro', { timeout: 90000 });
+});
