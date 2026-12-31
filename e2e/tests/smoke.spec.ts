@@ -28,7 +28,7 @@ test('Testeaza opens next to the question', async ({ page }) => {
 await page.goto('/');
 await page.locator('#language').selectOption('interview');
 const quiz = page.frameLocator('#preview');
-await quiz.locator('[data-a="more"], [data-a="start"], .big').first().click();
+await quiz.locator('[data-a="more"], [data-a="start"]').first().click();
 await quiz.locator('.tb.try').first().click();
 await expect(page.locator('#labPane')).toBeVisible();
 });
@@ -48,4 +48,15 @@ await page.locator('#language').selectOption('interview');
 const quiz = page.frameLocator('#preview');
 await quiz.locator('[data-a="set"][data-v="0:0"]').click();
 await expect(quiz.locator('.meta')).toContainText('Laravel Eloquent · 1/10');
+});
+
+test('Interviu real starts with timer and ends with a grade', async ({ page }) => {
+await page.goto('/');
+await page.locator('#language').selectOption('interview');
+const quiz = page.frameLocator('#preview');
+await quiz.locator('[data-a="exam"]').click();
+await expect(quiz.locator('#exc')).toBeVisible();
+for (let i = 0; i < 9; i++) await quiz.locator('[data-a="exgo"][data-v="1"]').click();
+await quiz.locator('[data-a="exend"]').click();
+await expect(quiz.locator('.done h2')).toContainText('Nota: 0/10');
 });
