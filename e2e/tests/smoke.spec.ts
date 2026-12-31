@@ -72,3 +72,10 @@ await expect(quiz.locator('.exm')).toHaveCount(2);
 await quiz.locator('.exm [data-a="copy"]').first().click();
 await expect(quiz.locator('.exm [data-a="copy"]').first()).toContainText('Copiat');
 });
+
+test('Laravel 12 runs SoftDeletes in the browser', async ({ page }) => {
+test.setTimeout(90000);
+await page.goto('/');
+await page.locator('#language').selectOption('laravel');
+await expect(page.frameLocator('#preview').locator('pre').first()).toContainText('delete()        vizibile: 0   în tabel: 1', { timeout: 60000 });
+});
