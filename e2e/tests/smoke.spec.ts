@@ -113,3 +113,40 @@ await expect(page.locator('#erFrame')).toBeVisible();
 await page.locator('#labTxt').click();
 await expect(page.locator('#labFrame')).toBeVisible();
 });
+
+test('Panel runs SQL, React and Laravel next to the question', async ({ page }, info) => {
+test.skip(info.project.name === 'mobile', 'same code, checked on desktop');
+test.setTimeout(150000);
+await page.goto('/');
+await page.locator('#language').selectOption('interview');
+const quiz = page.frameLocator('#preview');
+const lab = page.frameLocator('#labFrame');
+const out = lab.frameLocator('#preview');
+const open = async (text: string) => {
+await page.reload();
+await page.locator('#language').selectOption('interview');
+await quiz.locator('#ivq').fill(text);
+await quiz.locator('#ivqr .ist-i').first().click();
+await quiz.locator('.tb.try').first().click();
+};
+await open('al doilea cel mai mare salariu distinct');
+await expect(out.locator('#sqlbox')).toHaveValue(/Scrie aici/, { timeout: 30000 });
+await out.locator('[data-act="runbox"]').first().click();
+await expect(out.locator('body')).not.toContainText('SQL nu a pornit');
+await open('useEffect fara array de dependente');
+await expect(out.locator('body')).toContainText('Ce crezi');
+await lab.locator('#runBtn').click();
+await expect(out.locator('body')).toContainText('a = 0', { timeout: 30000 });
+await open('safe delete stergere logica');
+await lab.locator('#runBtn').click();
+await expect(out.locator('body')).toContainText('vizibile', { timeout: 60000 });
+});
+
+test('Interviu real puts code and result side by side with values to try', async ({ page }, info) => {
+test.skip(info.project.name === 'mobile', 'narrow layout is different');
+await page.goto('/');
+await page.locator('#language').selectOption('interview');
+await page.frameLocator('#preview').locator('[data-a="exam"]').click();
+await expect(page.locator('#workspace.sus')).toHaveCount(1);
+await expect(page.frameLocator('#labFrame').locator('#resSize')).toContainText('×');
+});
