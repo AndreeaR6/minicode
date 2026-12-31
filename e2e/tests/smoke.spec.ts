@@ -32,3 +32,12 @@ await quiz.locator('[data-a="more"], [data-a="start"], .big').first().click();
 await quiz.locator('.tb.try').first().click();
 await expect(page.locator('#labPane')).toBeVisible();
 });
+
+test('Cauta intrebare finds and opens SoftDeletes', async ({ page }) => {
+await page.goto('/');
+await page.locator('#language').selectOption('interview');
+const quiz = page.frameLocator('#preview');
+await quiz.locator('#ivq').fill('soft delete');
+await quiz.locator('#ivqr .ist-i').first().click();
+await expect(quiz.locator('#app')).toContainText('SoftDeletes');
+});
