@@ -41,3 +41,11 @@ await quiz.locator('#ivq').fill('soft delete');
 await quiz.locator('#ivqr .ist-i').first().click();
 await expect(quiz.locator('#app')).toContainText('SoftDeletes');
 });
+
+test('Set Laravel Eloquent starts and shows progress', async ({ page }) => {
+await page.goto('/');
+await page.locator('#language').selectOption('interview');
+const quiz = page.frameLocator('#preview');
+await quiz.locator('[data-a="set"][data-v="0:0"]').click();
+await expect(quiz.locator('.meta')).toContainText('Laravel Eloquent · 1/10');
+});
