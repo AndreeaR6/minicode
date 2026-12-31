@@ -87,3 +87,15 @@ await page.locator('#language').selectOption('pyphp');
 await page.locator('#runBtn').click();
 await expect(page.frameLocator('#preview').locator('body')).toContainText('Ana - ana@test.ro', { timeout: 90000 });
 });
+
+test('Matematica and Swift sets exist and at most one SEO / marketing question per day', async ({ page }) => {
+await page.goto('/');
+await page.locator('#language').selectOption('interview');
+const quiz = page.frameLocator('#preview');
+await expect(quiz.locator('[data-a="set"]', { hasText: 'Matematică 1' })).toHaveCount(1);
+await expect(quiz.locator('[data-a="set"]', { hasText: 'Swift / iOS 1' })).toHaveCount(1);
+const today = quiz.locator('details.ist', { hasText: 'Întrebările de azi' }).locator('.ist-i');
+await expect(today.first()).toBeVisible();
+const seo = (await today.allInnerTexts()).filter((t) => /🔎|📈|🎤/u.test(t));
+expect(seo.length).toBeLessThanOrEqual(1);
+});
