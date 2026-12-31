@@ -175,6 +175,8 @@ await expect(out.locator('body')).toContainText('bindParam: 99', { timeout: 6000
 expect((await out.locator('body').innerText()).trim().split('\n').length).toBeGreaterThan(1);
 await run('strict_types');
 await expect(out.locator('body')).toContainText('TypeError', { timeout: 60000 });
+await run('wp search-replace');
+await expect(out.locator('body')).toContainText('nu se mai poate citi', { timeout: 60000 });
 await run('scoped() in Laravel');
 await expect(out.locator('body')).toContainText('cererea 2: nr 2, nr 2', { timeout: 60000 });
 });
